@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마라탕 인기투표</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 50%, #7f1d1d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 떠다니는 마라탕 배경 요소 */
+        .floating-malatang {
+            position: absolute;
+            font-size: 80px;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        .floating-malatang:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-malatang:nth-child(2) {
+            top: 20%;
+            right: 15%;
+            animation-delay: 3s;
+        }
+
+        .floating-malatang:nth-child(3) {
+            bottom: 25%;
+            left: 15%;
+            animation-delay: 6s;
+        }
+
+        .floating-malatang:nth-child(4) {
+            bottom: 15%;
+            right: 10%;
+            animation-delay: 9s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(30px, -30px) rotate(5deg);
+            }
+            50% {
+                transform: translate(-20px, -50px) rotate(-5deg);
+            }
+            75% {
+                transform: translate(20px, -20px) rotate(3deg);
+            }
+        }
+
+        /* 입력 화면이 아닐 때는 배경 요소 숨김 */
+        .floating-malatang.hidden {
+            display: none;
+        }
+
+        /* 투표 화면용 떠다니는 마라탕 배경 요소 (몽환적) */
+        .floating-malatang-vote {
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatDreamy 20s infinite ease-in-out;
+            filter: blur(2px);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .floating-malatang-vote:nth-child(1) {
+            top: 5%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .floating-malatang-vote:nth-child(2) {
+            top: 15%;
+            right: 10%;
+            animation-delay: 4s;
+        }
+
+        .floating-malatang-vote:nth-child(3) {
+            top: 50%;
+            left: 8%;
+            animation-delay: 8s;
+        }
+
+        .floating-malatang-vote:nth-child(4) {
+            bottom: 20%;
+            right: 8%;
+            animation-delay: 12s;
+        }
+
+        .floating-malatang-vote:nth-child(5) {
+            top: 35%;
+            left: 50%;
+            animation-delay: 16s;
+        }
+
+        @keyframes floatDreamy {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+                opacity: 0.2;
+            }
+            20% {
+                transform: translate(40px, -40px) rotate(8deg) scale(1.1);
+                opacity: 0.25;
+            }
+            40% {
+                transform: translate(-30px, -60px) rotate(-8deg) scale(0.9);
+                opacity: 0.15;
+            }
+            60% {
+                transform: translate(50px, -30px) rotate(6deg) scale(1.05);
+                opacity: 0.22;
+            }
+            80% {
+                transform: translate(-25px, -45px) rotate(-4deg) scale(0.95);
+                opacity: 0.18;
+            }
+        }
+
+        /* 투표 화면이 아닐 때는 배경 요소 숨김 */
+        .floating-malatang-vote.hidden {
+            display: none;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        /* 입력 화면 스타일 */
+        .input-section {
+            display: none;
+        }
+
+        .input-section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #dc2626;
+        }
+
+        .submit-button {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 투표 화면 스타일 */
+        .vote-section {
+            display: none;
+        }
+
+        .vote-section.active {
+            display: block;
+        }
+
+        .vote-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .vote-button {
+            padding: 20px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: white;
+        }
+
+        .vote-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .vote-button:active {
+            transform: translateY(0);
+        }
+
+        .like {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        .dislike {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #fee2e2;
+        }
+
+        .result-item {
+            margin: 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .result-label {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #dc2626;
+        }
+
+        .total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #fee2e2;
+            color: #991b1b;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .history-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #dc2626;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .history-button:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        /* 히스토리 화면 스타일 */
+        .history-section {
+            display: none;
+        }
+
+        .history-section.active {
+            display: block;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .history-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #fee2e2;
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .history-item-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .history-item-choice {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .history-item-time {
+            color: #999;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .back-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #dc2626;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 입력 화면용 떠다니는 마라탕 배경 요소 -->
+    <div class="floating-malatang">🍜</div>
+    <div class="floating-malatang">🌶️</div>
+    <div class="floating-malatang">🍜</div>
+    <div class="floating-malatang">🌶️</div>
+    
+    <!-- 투표 화면용 떠다니는 마라탕 배경 요소 (몽환적) -->
+    <div class="floating-malatang-vote hidden">🍜</div>
+    <div class="floating-malatang-vote hidden">🌶️</div>
+    <div class="floating-malatang-vote hidden">🔥</div>
+    <div class="floating-malatang-vote hidden">🍜</div>
+    <div class="floating-malatang-vote hidden">🌶️</div>
+    
+    <div class="container">
+        <h1>🍜🌶️ 마라탕 인기투표 🔥</h1>
+        
+        <!-- 입력 화면 -->
+        <div class="input-section active" id="inputSection">
+            <div class="description">✍️ 투표자 명을 적어주세요</div>
+            <div class="input-group">
+                <input type="text" class="input-field" id="voterName" placeholder="이름을 입력하세요" onkeypress="handleKeyPress(event)">
+            </div>
+            <button class="submit-button" onclick="goToVote()">🗳️ 투표하기</button>
+        </div>
+
+        <!-- 투표 화면 -->
+        <div class="vote-section" id="voteSection">
+            <div class="vote-buttons">
+                <button class="vote-button like" onclick="vote('like')">
+                    👍 마라탕을 좋아한다 ❤️
+                </button>
+                <button class="vote-button dislike" onclick="vote('dislike')">
+                    👎 마라탕을 좋아하지 않는다 😢
+                </button>
+            </div>
+
+            <div class="results">
+                <div class="result-item">
+                    <div class="result-label">👍 마라탕을 좋아한다</div>
+                    <div class="result-count" id="likeCount">0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">👎 마라탕을 좋아하지 않는다</div>
+                    <div class="result-count" id="dislikeCount">0</div>
+                </div>
+                <div class="total">
+                    📊 총 투표 수: <span id="totalCount">0</span>
+                </div>
+            </div>
+
+            <button class="history-button" onclick="showHistory()">📋 투표 히스토리 보기</button>
+        </div>
+
+        <!-- 히스토리 화면 -->
+        <div class="history-section" id="historySection">
+            <h2 style="margin-bottom: 20px; color: #333;">📋 투표 히스토리</h2>
+            <div class="history-list" id="historyList">
+                <!-- 히스토리 항목이 여기에 동적으로 추가됩니다 -->
+            </div>
+            <button class="back-button" onclick="backToVote()">⬅️ 투표 화면으로 돌아가기</button>
+        </div>
+    </div>
+
+    <script>
+        let currentVoterName = '';
+        let likeCount = parseInt(localStorage.getItem('likeCount')) || 0;
+        let dislikeCount = parseInt(localStorage.getItem('dislikeCount')) || 0;
+
+        // 초기 화면 업데이트
+        updateDisplay();
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                goToVote();
+            }
+        }
+
+        function goToVote() {
+            const name = document.getElementById('voterName').value.trim();
+            if (name === '') {
+                alert('이름을 입력해주세요.');
+                return;
+            }
+            currentVoterName = name;
+            document.getElementById('inputSection').classList.remove('active');
+            document.getElementById('voteSection').classList.add('active');
+            document.getElementById('historySection').classList.remove('active');
+            // 입력 화면 배경 요소 숨기기
+            document.querySelectorAll('.floating-malatang').forEach(el => el.classList.add('hidden'));
+            // 투표 화면 배경 요소 보이기
+            document.querySelectorAll('.floating-malatang-vote').forEach(el => el.classList.remove('hidden'));
+        }
+
+        function vote(type) {
+            if (currentVoterName === '') {
+                alert('이름을 먼저 입력해주세요.');
+                return;
+            }
+
+            const choice = type === 'like' ? '👍 마라탕을 좋아한다' : '👎 마라탕을 좋아하지 않는다';
+            const timestamp = new Date().toLocaleString('ko-KR');
+
+            // 투표 수 증가
+            if (type === 'like') {
+                likeCount++;
+                localStorage.setItem('likeCount', likeCount);
+            } else {
+                dislikeCount++;
+                localStorage.setItem('dislikeCount', dislikeCount);
+            }
+
+            // 히스토리에 저장
+            const history = JSON.parse(localStorage.getItem('voteHistory')) || [];
+            history.push({
+                name: currentVoterName,
+                choice: choice,
+                timestamp: timestamp
+            });
+            localStorage.setItem('voteHistory', JSON.stringify(history));
+
+            updateDisplay();
+            
+            // 투표 완료 후 입력 화면으로 돌아가기
+            alert('✅ 투표가 완료되었습니다!');
+            document.getElementById('voterName').value = '';
+            currentVoterName = '';
+            document.getElementById('inputSection').classList.add('active');
+            document.getElementById('voteSection').classList.remove('active');
+            // 입력 화면 배경 요소 다시 보이기
+            document.querySelectorAll('.floating-malatang').forEach(el => el.classList.remove('hidden'));
+            // 투표 화면 배경 요소 숨기기
+            document.querySelectorAll('.floating-malatang-vote').forEach(el => el.classList.add('hidden'));
+        }
+
+        function updateDisplay() {
+            document.getElementById('likeCount').textContent = likeCount;
+            document.getElementById('dislikeCount').textContent = dislikeCount;
+            document.getElementById('totalCount').textContent = likeCount + dislikeCount;
+        }
+
+        function showHistory() {
+            const history = JSON.parse(localStorage.getItem('voteHistory')) || [];
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">아직 투표 기록이 없습니다.</div>';
+            } else {
+                historyList.innerHTML = history.reverse().map(item => `
+                    <div class="history-item">
+                        <div class="history-item-name">${item.name}</div>
+                        <div class="history-item-choice">${item.choice}</div>
+                        <div class="history-item-time">${item.timestamp}</div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('voteSection').classList.remove('active');
+            document.getElementById('historySection').classList.add('active');
+        }
+
+        function backToVote() {
+            document.getElementById('historySection').classList.remove('active');
+            document.getElementById('voteSection').classList.add('active');
+            // 입력 화면 배경 요소 숨기기
+            document.querySelectorAll('.floating-malatang').forEach(el => el.classList.add('hidden'));
+            // 투표 화면 배경 요소 보이기
+            document.querySelectorAll('.floating-malatang-vote').forEach(el => el.classList.remove('hidden'));
+        }
+    </script>
+</body>
+</html>
+
